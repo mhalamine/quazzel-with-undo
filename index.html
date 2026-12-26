@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#6b6258" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Quazzle" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="A calm tetromino puzzle. Place the shown figure on an empty field, clear rows and green dots, and undo any step." />
+    <title>Quazzle</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="title-screen" class="screen">
+        <div class="logo-stack">
+          <div class="logo-cascade" id="logo-cascade" aria-hidden="true"></div>
+          <h1 class="brand">Quazzle</h1>
+          <p class="tagline">Stay logic. Think.</p>
+        </div>
+        <div class="title-actions">
+          <button class="primary" id="btn-play">Play</button>
+          <button id="btn-continue" class="hidden">Continue</button>
+          <button class="ghost" id="btn-help-title">How to play</button>
+        </div>
+      </section>
+
+      <section id="game-screen" class="screen hidden">
+        <header class="hud">
+          <div class="score-wrap">
+            <span class="score-label">Score</span>
+            <div class="score" id="score">0</div>
+            <div class="level" id="level">Level 1</div>
+          </div>
+          <div class="piece-preview" id="current-preview" aria-label="Current figure"></div>
+          <div class="next-wrap">
+            <span class="next-label">Next</span>
+            <div class="next-preview" id="next-preview" aria-label="Next figure"></div>
+          </div>
+        </header>
+
+        <div class="board-wrap">
+          <div id="board" role="grid" aria-label="Puzzle board"></div>
+        </div>
+
+        <nav class="toolbar">
+          <button id="btn-undo">Undo</button>
+          <button id="btn-menu">Menu</button>
+          <button id="btn-sound">Sound</button>
+          <button id="btn-help">Help</button>
+        </nav>
+      </section>
+
+      <div id="overlay" class="overlay hidden"></div>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="js/engine.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
