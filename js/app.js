@@ -5,6 +5,8 @@
   const BEST_KEY = "quazzle-best-v1";
   const MUTE_KEY = "quazzle-mute-v1";
   const SEEN_HELP_KEY = "quazzle-seen-help-v2";
+  const THEME_KEY = "quazzle-theme-v1";
+  const THEME_COLORS = { dark: "#6b6258", light: "#efe8dc" };
 
   const els = {
     title: document.getElementById("title-screen"),
@@ -19,9 +21,11 @@
     play: document.getElementById("btn-play"),
     cont: document.getElementById("btn-continue"),
     helpTitle: document.getElementById("btn-help-title"),
+    themeTitle: document.getElementById("btn-theme-title"),
     undo: document.getElementById("btn-undo"),
     menu: document.getElementById("btn-menu"),
     sound: document.getElementById("btn-sound"),
+    theme: document.getElementById("btn-theme"),
     help: document.getElementById("btn-help"),
     logo: document.getElementById("logo-cascade"),
   };
@@ -32,6 +36,40 @@
   let busy = false;
   let toastTimer = 0;
   let deferredInstall = null;
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+
+  function syncThemeButtons() {
+    const light = currentTheme() === "light";
+    const label = light ? "Dark" : "Light";
+    const aria = light ? "Switch to dark mode" : "Switch to light mode";
+    [els.themeTitle, els.theme].forEach((btn) => {
+      if (!btn) return;
+      btn.textContent = label;
+      btn.setAttribute("aria-label", aria);
+      btn.setAttribute("aria-pressed", light ? "true" : "false");
+    });
+  }
+
+  function applyTheme(theme, persist) {
+    const next = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    document.documentElement.style.colorScheme = next;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_COLORS[next]);
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (err) {}
+    }
+    syncThemeButtons();
+  }
+
+  function toggleTheme() {
+    applyTheme(currentTheme() === "light" ? "dark" : "light", true);
+  }
 
   function bestScore() {
     return Number(localStorage.getItem(BEST_KEY) || 0);
@@ -329,7 +367,7 @@
           <li>Drag across cells or tap them one by one to place the figure.</li>
           <li>Fill a whole row to clear it. Every cell above that row shifts down.</li>
           <li>After a few levels a green dot appears in the new row at the top. Draw a figure over it: the dot disappears and that square clears out.</li>
-          <li>Two dots on a square appear after you score 2500. Draw over that square twice to clear it.</li>
+          <li>After you score 2500, newly spawned dots have two dots. Draw over that square twice to clear it.</li>
           <li>Undo takes back your last move. There is no timer.</li>
         </ul>
         <div class="overlay-actions" style="margin:0 auto">
@@ -458,6 +496,8 @@
   els.cont.addEventListener("click", () => startGame(true));
   els.helpTitle.addEventListener("click", helpPanel);
   els.help.addEventListener("click", helpPanel);
+  els.themeTitle.addEventListener("click", toggleTheme);
+  els.theme.addEventListener("click", toggleTheme);
   els.menu.addEventListener("click", showMenu);
   els.undo.addEventListener("click", () => {
     if (!state || busy) return;
@@ -514,6 +554,7 @@
   }
 
   A.setMuted(localStorage.getItem(MUTE_KEY) === "1");
+  applyTheme(currentTheme(), false);
   decorateLogo();
   refreshContinue();
 })();

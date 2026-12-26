@@ -25,18 +25,49 @@ function testTwoDotsWaitForScore() {
   game.level = 5;
   game.score = 2400;
   game.board[2][2].dots = 1;
+  game.board[3][3].dots = 2;
+  game.board[3][4].dots = 1;
+  game.board[3][4].hitOnce = true;
   game.current = "O";
   const before = E.applyMove(game, [[4, 4], [4, 5], [5, 4], [5, 5]]);
   assert.ok(before.ok);
   assert.ok(game.score < 2500);
-  assert.ok(game.board.flat().every((cell) => (cell.dots || 0) <= 1));
+  assert.strictEqual(game.board[2][2].dots, 1);
+  assert.strictEqual(game.board[3][3].dots, 2);
+  assert.strictEqual(game.board[3][4].dots, 1);
 
   game.score = 2490;
   game.current = "O";
   const after = E.applyMove(game, [[6, 0], [6, 1], [7, 0], [7, 1]]);
   assert.ok(after.ok);
   assert.ok(game.score >= 2500);
-  assert.strictEqual(game.board[2][2].dots, 2);
+  assert.strictEqual(game.board[2][2].dots, 1);
+  assert.strictEqual(game.board[3][3].dots, 2);
+  assert.strictEqual(game.board[3][4].dots, 1);
+}
+
+function testNewDotsDoubleAfter2500() {
+  const game = E.createGame(11);
+  game.moves = 32;
+  game.rowsCleared = 6;
+  game.level = 5;
+  game.score = 2500;
+  game.board[2][2].dots = 1;
+  game.board[3][3].dots = 2;
+  game.current = "I";
+  for (let c = 0; c < 4; c++) game.board[8][c].filled = true;
+  const cleared = E.applyMove(game, [[8, 4], [8, 5], [8, 6], [8, 7]]);
+  assert.ok(cleared.ok);
+  assert.deepStrictEqual(cleared.clearedRows, [8]);
+  assert.ok(game.score >= 2500);
+  assert.strictEqual(game.board[3][2].dots, 1);
+  assert.strictEqual(game.board[4][3].dots, 2);
+  const spawned = [];
+  game.board[0].forEach((cell, c) => {
+    if (cell.dots > 0) spawned.push(c);
+  });
+  assert.ok(spawned.length >= 1);
+  assert.ok(spawned.every((c) => game.board[0][c].dots === 2));
 }
 
 function testDotsOnlyOnNewTopRow() {
@@ -61,6 +92,7 @@ function testDotsOnlyOnNewTopRow() {
   }));
   assert.ok(dotted.length >= 1);
   assert.ok(dotted.every(([r]) => r === 0));
+  assert.ok(dotted.every(([r, c]) => game.board[r][c].dots === 1));
   assert.ok(game.board[6][1].filled);
 }
 
@@ -140,6 +172,7 @@ testPlaceAndUndo();
 testDotClear();
 testDoubleDot();
 testTwoDotsWaitForScore();
+testNewDotsDoubleAfter2500();
 testDotsOnlyOnNewTopRow();
 testRowClear();
 console.log("engine tests passed");

@@ -157,21 +157,6 @@
   function syncDots(state, newRowCount) {
     const want = dotsForLevel(state.level);
     const strength = dotStrengthForScore(state.score);
-    if (strength === 2) {
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          if (cellDots(state.board[r][c]) === 1 && !state.board[r][c].hitOnce) {
-            state.board[r][c].dots = 2;
-          }
-        }
-      }
-    } else {
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          if (cellDots(state.board[r][c]) > 1) state.board[r][c].dots = 1;
-        }
-      }
-    }
     let have = countDots(state.board);
     if (have > want) {
       const dotted = [];
