@@ -160,11 +160,57 @@ function testRowClear() {
   const result = E.applyMove(game, [[8, 4], [8, 5], [8, 6], [8, 7]]);
   assert.ok(result.ok);
   assert.deepStrictEqual(result.clearedRows, [8]);
+  assert.strictEqual(result.gained, 80);
+  assert.strictEqual(game.score, 80);
   assert.ok(game.board[0].every((cell) => !cell.filled));
   assert.ok(game.board[7][2].filled);
   assert.ok(game.board[8][5].filled);
   assert.ok(!game.board[6][2].filled);
   assert.ok(!game.board[7][5].filled);
+}
+
+function fillRowsExceptLastCol(game, rows) {
+  for (const r of rows) {
+    for (let c = 0; c < 7; c++) game.board[r][c].filled = true;
+  }
+}
+
+function testTwoAndThreeRowScoring() {
+  const two = E.createGame(6);
+  two.current = "I";
+  fillRowsExceptLastCol(two, [7, 8]);
+  const twoClear = E.applyMove(two, [[7, 7], [8, 7], [6, 7], [5, 7]]);
+  assert.ok(twoClear.ok);
+  assert.strictEqual(twoClear.clearedRows.length, 2);
+  assert.strictEqual(twoClear.gained, 150);
+  assert.strictEqual(two.score, 150);
+
+  const three = E.createGame(7);
+  three.current = "I";
+  fillRowsExceptLastCol(three, [6, 7, 8]);
+  const threeClear = E.applyMove(three, [[5, 7], [6, 7], [7, 7], [8, 7]]);
+  assert.ok(threeClear.ok);
+  assert.strictEqual(threeClear.clearedRows.length, 3);
+  assert.strictEqual(threeClear.gained, 220);
+  assert.strictEqual(three.score, 220);
+}
+
+function testFourRowClearAwards180() {
+  assert.strictEqual(E.rowClearPoints(1), 70);
+  assert.strictEqual(E.rowClearPoints(2), 140);
+  assert.strictEqual(E.rowClearPoints(3), 210);
+  assert.strictEqual(E.rowClearPoints(4), 180);
+
+  const game = E.createGame(12);
+  game.current = "I";
+  fillRowsExceptLastCol(game, [5, 6, 7, 8]);
+  const result = E.applyMove(game, [[5, 7], [6, 7], [7, 7], [8, 7]]);
+  assert.ok(result.ok);
+  assert.strictEqual(result.clearedRows.length, 4);
+  assert.deepStrictEqual(result.clearedRows, [5, 6, 7, 8]);
+  assert.strictEqual(E.rowClearPoints(result.clearedRows.length), 180);
+  assert.strictEqual(result.gained, 190);
+  assert.strictEqual(game.score, 190);
 }
 
 testStartEmpty();
@@ -175,4 +221,6 @@ testTwoDotsWaitForScore();
 testNewDotsDoubleAfter2500();
 testDotsOnlyOnNewTopRow();
 testRowClear();
+testTwoAndThreeRowScoring();
+testFourRowClearAwards180();
 console.log("engine tests passed");

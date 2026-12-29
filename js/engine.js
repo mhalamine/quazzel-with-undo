@@ -250,6 +250,11 @@
     return cells;
   }
 
+  function rowClearPoints(rowCount) {
+    if (rowCount === 4) return 180;
+    return rowCount * 70;
+  }
+
   function clearFullRows(board) {
     const kept = [];
     const cleared = [];
@@ -299,7 +304,7 @@
     if (clearedRows.length) {
       state.combo += 1;
       state.rowsCleared += clearedRows.length;
-      gained += clearedRows.length * 70 + (state.combo > 1 ? state.combo * 20 : 0);
+      gained += rowClearPoints(clearedRows.length) + (state.combo > 1 ? state.combo * 20 : 0);
     } else {
       state.combo = 0;
     }
@@ -415,6 +420,7 @@
     levelFromProgress,
     dotsForLevel,
     dotStrengthForScore,
+    rowClearPoints,
     normalize,
   };
 })(typeof window !== "undefined" ? window : globalThis);

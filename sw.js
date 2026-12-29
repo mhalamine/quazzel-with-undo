@@ -1,4 +1,4 @@
-const CACHE = "quazzle-v9";
+const CACHE = "quazzle-v10";
 const ASSETS = [
   "./",
   "./index.html",
