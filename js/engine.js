@@ -296,7 +296,7 @@
     }
     const placedBoard = clone(state.board);
 
-    let gained = 10 + clearedDots.length * 20;
+    let gained = 4 + clearedDots.length * 20;
     const rowResult = clearFullRows(state.board);
     state.board = rowResult.board;
     const clearedRows = rowResult.cleared;

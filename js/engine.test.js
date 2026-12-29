@@ -36,7 +36,7 @@ function testTwoDotsWaitForScore() {
   assert.strictEqual(game.board[3][3].dots, 2);
   assert.strictEqual(game.board[3][4].dots, 1);
 
-  game.score = 2490;
+  game.score = 2496;
   game.current = "O";
   const after = E.applyMove(game, [[6, 0], [6, 1], [7, 0], [7, 1]]);
   assert.ok(after.ok);
@@ -103,7 +103,7 @@ function testPlaceAndUndo() {
   const result = E.applyMove(game, spots[0]);
   assert.ok(result.ok);
   assert.strictEqual(emptyCount(game.board), 68);
-  assert.ok(game.score >= 10);
+  assert.strictEqual(game.score, 4);
   assert.ok(E.undo(game));
   assert.strictEqual(emptyCount(game.board), 72);
   assert.strictEqual(game.score, 0);
@@ -160,8 +160,8 @@ function testRowClear() {
   const result = E.applyMove(game, [[8, 4], [8, 5], [8, 6], [8, 7]]);
   assert.ok(result.ok);
   assert.deepStrictEqual(result.clearedRows, [8]);
-  assert.strictEqual(result.gained, 80);
-  assert.strictEqual(game.score, 80);
+  assert.strictEqual(result.gained, 74);
+  assert.strictEqual(game.score, 74);
   assert.ok(game.board[0].every((cell) => !cell.filled));
   assert.ok(game.board[7][2].filled);
   assert.ok(game.board[8][5].filled);
@@ -182,8 +182,8 @@ function testTwoAndThreeRowScoring() {
   const twoClear = E.applyMove(two, [[7, 7], [8, 7], [6, 7], [5, 7]]);
   assert.ok(twoClear.ok);
   assert.strictEqual(twoClear.clearedRows.length, 2);
-  assert.strictEqual(twoClear.gained, 150);
-  assert.strictEqual(two.score, 150);
+  assert.strictEqual(twoClear.gained, 144);
+  assert.strictEqual(two.score, 144);
 
   const three = E.createGame(7);
   three.current = "I";
@@ -191,8 +191,8 @@ function testTwoAndThreeRowScoring() {
   const threeClear = E.applyMove(three, [[5, 7], [6, 7], [7, 7], [8, 7]]);
   assert.ok(threeClear.ok);
   assert.strictEqual(threeClear.clearedRows.length, 3);
-  assert.strictEqual(threeClear.gained, 220);
-  assert.strictEqual(three.score, 220);
+  assert.strictEqual(threeClear.gained, 214);
+  assert.strictEqual(three.score, 214);
 }
 
 function testFourRowClearAwards180() {
@@ -209,8 +209,8 @@ function testFourRowClearAwards180() {
   assert.strictEqual(result.clearedRows.length, 4);
   assert.deepStrictEqual(result.clearedRows, [5, 6, 7, 8]);
   assert.strictEqual(E.rowClearPoints(result.clearedRows.length), 180);
-  assert.strictEqual(result.gained, 190);
-  assert.strictEqual(game.score, 190);
+  assert.strictEqual(result.gained, 184);
+  assert.strictEqual(game.score, 184);
 }
 
 testStartEmpty();
